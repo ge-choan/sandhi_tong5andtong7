@@ -18,6 +18,8 @@
   nav button.on { background:#fff; border-color:var(--line); color:var(--ink); font-weight:600; margin-bottom:-1px; }
   section { display:none; padding:16px 24px 32px; }
   section.on { display:block; }
+  .rqbox { max-width:900px; font-size:16px; line-height:1.9; }
+  .rqbox p { margin:6px 0; } .rqbox li { margin:4px 0; }
   .controls { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; margin-bottom:12px; font-size:14px; }
   .controls label { display:inline-flex; align-items:center; gap:4px; }
   select { font-size:14px; padding:3px 6px; }
@@ -77,6 +79,7 @@
 </header>
 <div id="overview"><details open><summary>朗讀詞表與 token 數</summary><div id="ov-body"></div></details></div>
 <nav>
+  <button data-tab="rq">研究問題</button>
   <button data-tab="tok" class="on">by-subject（每位發音人）</button>
   <button data-tab="item">by-item（每個詞）</button>
   <button data-tab="all8">八調總覽</button>
@@ -85,6 +88,7 @@
   <button data-tab="chk">發音人聲調檢查</button>
   <button data-tab="gtest">組別檢定</button>
   <button data-tab="about">說明</button>
+  <button data-tab="concl">結論</button>
 </nav>
 
 <section id="tok" class="on">
@@ -245,6 +249,27 @@
   <div class="tablewrap"><table class="t" id="gt-table"></table></div>
   <details><summary>每位發音人的數值</summary><div class="tablewrap"><table class="t" id="gt-spk"></table></div></details>
 </section>
+<section id="rq">
+  <h2>研究問題</h2>
+  <div class="rqbox">
+    <p><b>RQ1</b>　第一調變調和第五調變調的比較</p>
+    <p><b>RQ2</b>　是否會讀寫，對 F0 幅度的影響</p>
+    <p><b>RQ3</b>　第四調／第八調實際上的調值是如何</p>
+  </div>
+</section>
+
+<section id="concl">
+  <h2>結論</h2>
+  <div class="rqbox">
+    <ul>
+      <li>第四調的變調比第一調本調高一點點</li>
+      <li>第八調的本調已經和第四調本調差不多了，要變調才會看得出來差別</li>
+      <li>會讀寫的組別，第一調比較高，其他部分看不出來差別</li>
+      <li>au 比較像是 ao，iau 也比較像是 iao，停在一個有趣的中間</li>
+    </ul>
+  </div>
+</section>
+
 <section id="about">
   <div style="max-width:860px;font-size:14px;line-height:1.75">
     <h3>資料</h3>
