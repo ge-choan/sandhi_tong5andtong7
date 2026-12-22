@@ -134,7 +134,7 @@
   </div>
   <div id="a-panels"></div>
   <div id="a-info" class="info" style="display:none"></div>
-  <p class="note">點任一條平均線（type），會在同一張圖裡畫出這條平均用到的每一個 token（細線），下方列出這些 token，可以聽音節／母音／整個詞、看聲譜；再點細線或表格一列可以選取單一 token。所有圖的 Y 軸範圍相同（σ1、σ2，以及兩組分開時的上下兩列），可以直接比較各調的高低和幅度。台語沒有第六調；σ1 第五調依 note 分成 5→7（實線）和 5→3（點線）。「也排除疑似嘎裂」會拿掉後半段（55%、65%、75%、85%）任何一點量不到 F0 的 token（前半段的缺值不算，嘎裂多出現在後段）：嘎裂聲常讓 Praat 抓不到週期，降得最低的 token 先變成缺值，平均線就會被剩下比較高的 token 墊高；勾選後每條線都只用完整的 token，但 token 數會變少（表格下方會列出拿掉幾個）。多人時先每人平均、再跨人平均；色帶＝95% 信賴區間（以發音人為單位，只有一人時不畫）。</p>
+  <p class="note">點任一條平均線（type），會在同一張圖裡畫出這條平均用到的每一個 token（細線），下方列出這些 token，可以聽音節／母音／整個詞、看聲譜；再點細線或表格一列可以選取單一 token。Y 軸範圍依平均線決定（不含色帶），人數少的地方色帶可能超出圖外，可以拖曳縮放或按右上角的自動縮放看完整色帶。所有圖的 Y 軸範圍相同（σ1、σ2，以及兩組分開時的上下兩列），可以直接比較各調的高低和幅度。台語沒有第六調；σ1 第五調依 note 分成 5→7（實線）和 5→3（點線）；σ2 第八調（本調）也可以分開：在 token 的資訊列按「像第八調」或「像第四調」（附註寫成「實際像第八調／實際像第四調」），標成像第四調的會另成「第八調（像第四調）」一條點線，其餘（像第八調、還沒標的）留在「第八調」。標記方法：點 σ2 的第八調平均線，下方會列出所有 token，逐一點選、聽、按按鈕即可。「也排除疑似嘎裂」會拿掉後半段（55%、65%、75%、85%）任何一點量不到 F0 的 token（前半段的缺值不算，嘎裂多出現在後段）：嘎裂聲常讓 Praat 抓不到週期，降得最低的 token 先變成缺值，平均線就會被剩下比較高的 token 墊高；勾選後每條線都只用完整的 token，但 token 數會變少（表格下方會列出拿掉幾個）。多人時先每人平均、再跨人平均；色帶＝95% 信賴區間（以發音人為單位，只有一人時不畫）。</p>
   <h3>各調的高度與幅度</h3>
   <div class="tablewrap"><table class="t" id="a-table"></table></div>
   <h3>自選聲調比較</h3>
@@ -145,6 +145,10 @@
     <label>再分開 <select id="a-cmp-split"><option value="none">不分</option><option value="coda">入聲依韻尾（-h／-p／-t／-k）</option><option value="syll">依音節（字）</option></select></label>
   </div>
   <div id="a-cmp" class="plot" style="height:460px"></div>
+  <h3>σ2 第八調：逐一聽、標記</h3>
+  <p class="note">每一列可以直接聽音節／母音／整個詞、看聲譜，再按「像第八調」或「像第四調」（再按一次取消）。標成像第四調的會從上面的「第八調」分出來，畫成「第八調（像第四調）」。標記存在這台電腦的瀏覽器裡，要併進資料請按頁首的「下載附註 CSV」，存成 analysis/settings/extra_notes.csv 再 Knit。</p>
+  <div id="a-t8-sum" class="note"></div>
+  <div class="tablewrap"><table class="t" id="a-t8"></table></div>
   <p class="note">勾選想比較的「位置＋聲調」，畫在同一張圖上：顏色＝聲調，實線＝σ1（變調位置），虛線＝σ2（本調位置）；「兩組都畫」時會曉讀寫是粗線、袂曉讀寫是細線。「再分開」選「入聲依韻尾」時，入聲調會依韻尾拆成幾條線（顏色＝韻尾：-h 橘、-p 紫、-t 藍、-k 綠；點的形狀＝聲調），非入聲不拆；選「依音節」時每個音節一條線（顏色依序分配），可以看同一調裡不同字的差別，例如韻尾相同的 kok4 和 tsiok4 本身就可能差 1 個半音，比較韻尾時可以拿來當基準。注意本調位置（σ2）的第四調只有 -k、第八調只有 -t，-h 只出現在 σ1 第八調，所以同一調裡能比韻尾的只有 σ1 第八調（-h vs -t）和 σ1 第四調（-t vs -k）。X 軸、Hz／半音、95% 信賴區間、排除 creaky／疑似嘎裂沿用上方的設定。多人時先每人平均、再跨人平均。</p>
 </section>
 <section id="grp">
@@ -742,11 +746,20 @@ function t5Of(t) {
 // 分析用的聲調類別：σ1 第五調標成 5→3 的歸到 53，其他照原本聲調
 const tk = t => (t5Of(t) === "5→3" ? 53 : t.tone);
 const isT53 = t => tk(t) === 53;
+// σ2 第八調（本調）的實際調值：附註（TextGrid 或網頁）裡最後一個「像第八調／像第四調」
+function t8Of(t) {
+  if (t.position !== "σ2" || t.tone !== 8) return null;
+  const m = [...noteOf(t).matchAll(/像第([四八])調/g)];
+  return m.length ? (m[m.length - 1][1] === "四" ? "8→4" : "8→8") : "8（未標）";
+}
+// 八調總覽用的類別：再把 σ2 第八調標成「像第四調」的分出來（84）；其他分頁照舊用 tk
+const tkA = t => (t8Of(t) === "8→4" ? 84 : tk(t));
 function noteEd(t) {
   const has = WEB[t.id] && /creaky/i.test(WEB[t.id]);
   return `<span class="noteed" data-id="${esc(t.id)}">
     <button class="play nq" data-q="creaky" title="加上／拿掉 creaky">${has ? "✓ creaky" : "+ creaky"}</button>
     <button class="play nq" data-q="f0bad" title="加上／拿掉 F0錯：聽過覺得 F0 量錯，這個 token 不進 F0（formant、VOT 保留）">${isF0Bad(t) ? "✓ F0錯" : "+ F0錯"}</button>
+    ${t.position === "σ2" && t.tone === 8 ? `<button class="play nq" data-q="e8" title="標成：本調念得像第八調（高）">${t8Of(t)==="8→8" ? "✓ 像第八調" : "像第八調"}</button><button class="play nq" data-q="e4" title="標成：本調念得像第四調（低）">${t8Of(t)==="8→4" ? "✓ 像第四調" : "像第四調"}</button>` : ""}
     ${t.position === "σ1" && t.tone === 5 ? `<button class="play nq" data-q="s3" title="標成：第五調變調為第三調">${t5Of(t)==="5→3" ? "✓ 5→3" : "5→3"}</button><button class="play nq" data-q="s7" title="標成：第五調變調為第七調">${t5Of(t)==="5→7" ? "✓ 5→7" : "5→7"}</button>` : ""}
     <input type="text" placeholder="自己寫附註，按 Enter" value="${esc(WEB[t.id] || "")}">
     ${WEB[t.id] ? `<button class="play nclr" title="清除這個網頁附註">✕</button>` : ""}</span>`;
@@ -766,6 +779,10 @@ document.addEventListener("click", e => {
   if (q.dataset.q === "creaky") {
     const k = parts.findIndex(s => s.toLowerCase() === "creaky");
     if (k >= 0) parts.splice(k, 1); else parts.unshift("creaky");
+  } else if (q.dataset.q === "e8" || q.dataset.q === "e4") {   // 同時只留一個；再點一次已勾的就拿掉
+    const want = q.dataset.q === "e4" ? "實際像第四調" : "實際像第八調", had = parts.includes(want);
+    parts = parts.filter(s => !/^實際像第[四八]調$/.test(s));
+    if (!had) parts.push(want);
   } else if (q.dataset.q === "f0bad") {
     const k = parts.findIndex(s => /^[Ff]0量?錯$/.test(s));
     if (k >= 0) parts.splice(k, 1); else parts.push("F0錯");
@@ -1042,11 +1059,13 @@ drawers.item = drawItem;
 /* ---------- 八調總覽：所有聲調畫在同一張圖、共用 Y 軸 ---------- */
 const aSpk = document.getElementById("a-spk"); aSpk.innerHTML = speakers.map(s => `<option value="${esc(s)}">${esc(s)}（${esc(grpOf[s])}）</option>`).join("");
 ["a-mode","a-spk","a-x","a-hz","a-ci","a-excl","a-auto"].forEach(id => document.getElementById(id).onchange = drawAll8);
-const toneLab = (k, pos) => k === 53 ? "第五調→第三調" : (k === 5 && pos === "σ1" ? "第五調→第七調" : TONE_NAMES[k]);
+const toneLab = (k, pos) => k === 53 ? "第五調→第三調" : k === 84 ? "第八調（像第四調）" : (k === 5 && pos === "σ1" ? "第五調→第七調" : TONE_NAMES[k]);
+TONE_COLS[84] = "#8C564B";
+const tOrd = k => (+k === 53 ? 5.5 : +k === 84 ? 8.5 : +k);
 let A8SEL = null, A8TOK = null;   // 八調總覽：點選的平均線（type）與單一 token
 /* 八調總覽下方：自選「位置＋聲調」比較 */
-const A8_COMBOS = [...new Set(T.filter(t => t.inc_f0_data).map(t => `${t.position}|${tk(t)}`))]
-  .sort((a, b) => { const [pa, ka] = a.split("|"), [pb, kb] = b.split("|"), o = k => (+k === 53 ? 5.5 : +k); return pa.localeCompare(pb) || o(ka) - o(kb); });
+const A8_COMBOS = [...new Set(T.filter(t => t.inc_f0_data).map(t => `${t.position}|${tk(t)}`).concat(["σ2|84"]))]
+  .sort((a, b) => { const [pa, ka] = a.split("|"), [pb, kb] = b.split("|"); return pa.localeCompare(pb) || tOrd(ka) - tOrd(kb); });
 const aCmpSel = boxes("a-cmp-sel", "比較", A8_COMBOS, A8_COMBOS.map(c => { const [p, k] = c.split("|"); return `${p} ${toneLab(+k, p)}`; }),
   ["σ1|1", "σ2|1"], () => drawAll8Cmp());
 document.getElementById("a-cmp-spk").innerHTML = aSpk.innerHTML;
@@ -1061,12 +1080,12 @@ function drawAll8Cmp() {
   const who = document.getElementById("a-cmp-who").value, spk = document.getElementById("a-cmp-spk").value, split = document.getElementById("a-cmp-split").value;
   let colIdx = 0;
   document.getElementById("a-cmp-spk-wrap").style.display = who === "spk" ? "" : "none";
-  const src = hz ? DATA.f0hz : DATA.f0, xu = ms ? " ms" : "%", yu = hz ? "Hz" : "半音", tr = [];
+  const src = hz ? DATA.f0hz : DATA.f0, xu = ms ? " ms" : "%", yu = hz ? "Hz" : "半音", tr = [], cy = [];
   const groups = who === "both" ? [["會曉讀寫", t => t.group === "會曉讀寫"], ["袂曉讀寫", t => t.group === "袂曉讀寫"]]
     : who === "all" ? [["全體", t => true]] : who === "spk" ? [[spk, t => t.speaker === spk]] : [[who, t => t.group === who]];
   aCmpSel().forEach(c => { const [pos, ks] = c.split("|"), k = +ks;
     groups.forEach(([g, fn], gi) => {
-      const all = T.filter(t => t.inc_f0 && src[t.id] && t.position === pos && tk(t) === k && fn(t) && !(excl && isCreaky(t)) && !(auto && gap(t)));
+      const all = T.filter(t => t.inc_f0 && src[t.id] && t.position === pos && tkA(t) === k && fn(t) && !(excl && isCreaky(t)) && !(auto && gap(t)));
       const keyOf = split === "coda" ? (t => codaOf(t) || "") : split === "syll" ? (t => t.syll) : (t => "");
       const subs = [...new Set(all.map(keyOf))].sort();
       subs.forEach(sk => {
@@ -1079,6 +1098,7 @@ function drawAll8Cmp() {
         const x = xOfMs(rmMean(sel), ms);
         const name = `${pos} ${toneLab(k, pos)}${subLab}${who === "both" ? `・${g}` : ""}（${r.n} 人、${r.nTok} token）`;
         if (showCI && r.n > 1) tr.push(ribbon(x, r.m, r.ci, col, "x", "y", name));
+        r.m.forEach(v => { if (ok(v)) cy.push(v); });
         tr.push(...covSplit({ x, y: r.m, type: "scatter", mode: "lines+markers", name, legendgroup: name,
           line: { color: col, width: second ? 2 : 3, dash: pos === "σ2" ? "dash" : "solid" }, opacity: second ? 0.7 : 1,
           marker: { size: second ? 6 : 7, symbol: split === "none" ? (second ? "square" : "circle") : (TONE_SYMS[k] || "circle") },
@@ -1089,7 +1109,8 @@ function drawAll8Cmp() {
   Plotly.react("a-cmp", tr, { ...LAYOUT, title: { text: `自選聲調比較（${esc(lab)}）`, font: { size: 14 } },
     margin: { l: 56, r: 10, t: 40, b: 48 }, legend: { orientation: "v", x: 1.01, y: 1, xanchor: "left", font: { size: 11 } },
     xaxis: { title: ms ? "韻母開始後的時間（ms；用平均韻母長度）" : "韻母內位置（%）", rangemode: "tozero" },
-    yaxis: { title: hz ? "F0（Hz）" : "F0（半音，以各人中位數為 0）" } }, CFG);
+    yaxis: { title: hz ? "F0（Hz）" : "F0（半音，以各人中位數為 0）",
+             range: cy.length ? (() => { const lo = Math.min(...cy), hi = Math.max(...cy), pd = Math.max((hi - lo) * 0.1, hz ? 5 : 0.3); return [lo - pd, hi + pd]; })() : undefined } }, CFG);
 }
 function drawAll8() {
   let a8found = false, a8sel = [], a8name = "";
@@ -1100,15 +1121,15 @@ function drawAll8() {
   document.getElementById("a-spk-wrap").style.display = mode === "spk" ? "" : "none";
   const src = hz ? DATA.f0hz : DATA.f0, xu = ms ? " ms" : "%", yu = hz ? "Hz" : "半音";
   const rowsDef = mode === "all" ? [["全體", t => true]] : mode === "grp" ? [["會曉讀寫", t => t.group === "會曉讀寫"], ["袂曉讀寫", t => t.group === "袂曉讀寫"]] : [[spk, t => t.speaker === spk]];
-  document.getElementById("a-panels").innerHTML = rowsDef.map((r, i) => `<div class="grid2">` + ["σ1", "σ2"].map(p => `<div id="a-p${i}${p === "σ1" ? 1 : 2}" class="plot" style="height:400px"></div>`).join("") + `</div>`).join("");
+  document.getElementById("a-panels").innerHTML = rowsDef.map((r, i) => `<div class="grid2">` + ["σ1", "σ2"].map(p => `<div id="a-p${i}${p === "σ1" ? 1 : 2}" class="plot" style="height:600px"></div>`).join("") + `</div>`).join("");
   const panels = [], allY = [], tbl = [];
   rowsDef.forEach(([lab, fn], i) => ["σ1", "σ2"].forEach(pos => {
     const pid = `a-p${i}${pos === "σ1" ? 1 : 2}`;
     const tr = [], ts0 = T.filter(t => t.inc_f0 && src[t.id] && t.position === pos && fn(t) && !(excl && isCreaky(t)));
     const ts = auto ? ts0.filter(t => !gap(t)) : ts0; nAuto += ts0.length - ts.length;
-    const tones = [...new Set(ts.map(tk))].sort((a, b) => (a === 53 ? 5.5 : a) - (b === 53 ? 5.5 : b));
+    const tones = [...new Set(ts.map(tkA))].sort((a, b) => tOrd(a) - tOrd(b));
     tones.forEach(k => {
-      const sel = ts.filter(t => tk(t) === k), by = {}; sel.forEach(t => (by[t.speaker] = by[t.speaker] || []).push(src[t.id]));
+      const sel = ts.filter(t => tkA(t) === k), by = {}; sel.forEach(t => (by[t.speaker] = by[t.speaker] || []).push(src[t.id]));
       const r = spkThenMean(by); if (!r.n) return;
       const x = xOfMs(rmMean(sel), ms), col = TONE_COLS[k] || "#888888", name = toneLab(k, pos), useCI = showCI && r.n > 1;
       const isSel = A8SEL && A8SEL.p === pid && A8SEL.k === k;
@@ -1124,17 +1145,18 @@ function drawAll8() {
       if (useCI) tr.push(ribbon(x, r.m, r.ci, col, "x", "y", name));
       tr.push(...covSplit({ x, y: r.m, type: "scatter", mode: "lines+markers", name: `${name}（${r.n} 人、${r.nTok} token）`, legendgroup: name,
         customdata: x.map(() => `MEAN|${k}`),
-        line: { color: col, width: isSel ? 5 : 3, dash: k === 53 ? "dot" : "solid" }, marker: { size: 5 },
+        line: { color: col, width: isSel ? 5 : 3, dash: k === 53 || k === 84 ? "dot" : "solid" }, marker: { size: 5 },
         hovertemplate: `${name}　${pos}<br>%{x}${xu}：%{y:.2f} ${yu}<extra></extra>` }, r.cov));
-      r.m.forEach((v, j) => { if (ok(v)) { const c = useCI ? (r.ci[j] || 0) : 0; allY.push(v + c, v - c); } });
+      r.m.forEach(v => { if (ok(v)) allY.push(v); });   // Y 軸只看平均線（不含色帶），不然人數少的地方色帶太寬會把圖壓扁
       const core = r.m.slice(1, 9).filter(ok);
       tbl.push({ row: lab, pos, name, col, n: r.n, nTok: r.nTok, h: mean(core), s: r.m[1], e: r.m[8], rng: core.length ? Math.max(...core) - Math.min(...core) : null });
     });
     panels.push({ id: pid, tr, title: `${lab}　${pos}（${pos === "σ1" ? "變調位置" : "本調位置"}）` });
   }));
-  const lo = Math.min(...allY), hi = Math.max(...allY), pad = (hi - lo) * 0.05 || 1;
+  const lo = Math.min(...allY), hi = Math.max(...allY), pad = Math.max((hi - lo) * 0.08, hz ? 5 : 0.3);
   panels.forEach(p => Plotly.react(p.id, p.tr, { ...LAYOUT, title: { text: p.title, font: { size: 14 } },
-    margin: { l: 56, r: 10, t: 40, b: 48 }, legend: { orientation: "v", x: 1.01, y: 1, xanchor: "left", font: { size: 11 } },
+    // 圖例放在圖下方、固定下邊界，兩張圖的繪圖區一樣大（Y 軸對齊），也比放右邊寬
+    margin: { l: 56, r: 10, t: 40, b: 150 }, legend: { orientation: "h", x: 0, y: -0.16, yanchor: "top", font: { size: 11 } },
     xaxis: { title: ms ? "韻母開始後的時間（ms；平均線用平均韻母長度）" : "韻母內位置（%）", rangemode: "tozero" },
     yaxis: { title: hz ? "F0（Hz）" : "F0（半音，以各人中位數為 0）", range: [lo - pad, hi + pad] } }, CFG));
   panels.forEach(p => { const el = document.getElementById(p.id); el.removeAllListeners && el.removeAllListeners("plotly_click");
@@ -1163,6 +1185,21 @@ function drawAll8() {
   }));
   document.getElementById("a-table").innerHTML = h + `<tr><td colspan="8" class="note">${auto ? `「也排除疑似嘎裂」另外拿掉了 ${nAuto} 個 token。` : ""}單位：${yu}。平均高度＝15%–85% 的 8 個點的平均；調內最高 − 最低＝平均輪廓在 15%–85% 之間的最高點減最低點。</td></tr>`;
   drawAll8Cmp();
+  drawT8List();
+}
+function drawT8List() {
+  const ts = T.filter(t => t.position === "σ2" && t.tone === 8 && t.inc_f0_data)
+    .sort((a, b) => a.speaker.localeCompare(b.speaker, "en", { numeric: true }) || a.word.localeCompare(b.word));
+  const lab = t => ({ "8→8": "像第八調", "8→4": "像第四調" })[t8Of(t)] || "（未標）";
+  const n8 = ts.filter(t => t8Of(t) === "8→8").length, n4 = ts.filter(t => t8Of(t) === "8→4").length;
+  document.getElementById("a-t8-sum").innerHTML = `共 ${ts.length} 個 token：像第八調 <b>${n8}</b>、像第四調 <b>${n4}</b>、未標 <b>${ts.length - n8 - n4}</b>`;
+  document.getElementById("a-t8").innerHTML = `<tr><th>聽／看</th><th>發音人</th><th>組別</th><th>詞</th><th>音節</th><th>F0 點數</th><th>目前標記</th><th>標記</th><th>note</th></tr>` +
+    ts.map(t => { const v = t8Of(t), bg = v === "8→4" ? ' style="background:#f3e6df"' : v === "8→8" ? ' style="background:#e6eef7"' : "";
+      return `<tr${bg}><td>${playBtn([t], "syll", "音節")} ${playBtn([t], "vowel", "母音")} ${playBtn([t], "word", "詞")} ${specBtn(t)}</td>
+        <td>${esc(t.speaker)}</td><td>${esc(t.group)}</td><td>${esc(t.word)}</td><td>${esc(t.syll)}</td><td>${(DATA.f0[t.id] || []).filter(ok).length}/10</td>
+        <td><b>${lab(t)}</b></td>
+        <td><span class="noteed" data-id="${esc(t.id)}"><button class="play nq" data-q="e8">${v === "8→8" ? "✓ 像第八調" : "像第八調"}</button> <button class="play nq" data-q="e4">${v === "8→4" ? "✓ 像第四調" : "像第四調"}</button></span></td>
+        <td>${noteHtml(t)}</td></tr>`; }).join("");
 }
 drawers.all8 = drawAll8;
 document.addEventListener("click", e => {
