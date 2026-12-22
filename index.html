@@ -163,7 +163,7 @@
 
 <section id="traj">
   <div class="controls">
-    <label>母音 <select id="r-vowel"></select></label>
+    <label>母音 <select id="r-vowel"></select></label> <span id="r-vnote" class="note"></span>
     <span id="r-rts"></span>
     <label>位置 <select id="r-pos"><option value="all">σ1＋σ2</option><option value="σ1">σ1（變調位置）</option><option value="σ2">σ2（本調位置）</option></select></label>
     <label>顯示 <select id="r-mode"><option value="all">全體平均</option><option value="grp">兩組平均</option><option value="spk">單一發音人的 token</option></select></label>
@@ -1257,7 +1257,22 @@ function drawTrajCmp() {
   Plotly.react("r-cmp-plane", ptr, { ...LAYOUT, title: { text: `比較母音（${esc(whoLab)}）：F1–F2 平面（● 5% → ▶ 95%）`, font: { size: 14 } },
     xaxis: { title: "F2（" + yt + "）", autorange: "reversed" }, yaxis: { title: "F1（" + yt + "）", autorange: "reversed" }, annotations: ann }, CFG);
 }
+// 依勾選的韻母類型（和位置）只列出有 token 的母音：上方的母音選單、下方的比較勾選都一樣
+let vowelAvailKey = "";
+function refreshVowelChoices() {
+  const rts = rRts(), pos = document.getElementById("r-pos").value;
+  const avail = vowelsAll.filter(v => T.some(t => t.vowel === v && rts.includes(t.rime_type) && t.inc_fm && DATA.fm[t.id] && (pos === "all" || t.position === pos)));
+  const key = avail.join(","); if (key === vowelAvailKey) return; vowelAvailKey = key;
+  const cur = rVowel.value;
+  rVowel.innerHTML = avail.map(v => { const k = T.find(t => t.vowel === v).vk; return `<option value="${esc(v)}">${esc(v)}（${k}）</option>`; }).join("");
+  if (avail.includes(cur)) rVowel.value = cur;
+  const was = rCmpV().filter(v => avail.includes(v));
+  boxes("r-cmp-v", "母音", avail, avail, was.length ? was : avail.slice(0, 3), () => drawTrajCmp());
+  const note = document.getElementById("r-vnote");
+  if (note) note.textContent = avail.length < vowelsAll.length ? `（只列出所勾韻母類型${pos === "all" ? "" : "、" + pos}裡有 token 的 ${avail.length} 個母音）` : "";
+}
 function drawTraj() {
+  refreshVowelChoices();
   const v = rVowel.value, rts = rRts(), pos = document.getElementById("r-pos").value, mode = document.getElementById("r-mode").value;
   const unit = document.getElementById("r-unit").value, spk = rSpk.value;
   document.getElementById("r-spk-wrap").style.display = mode==="spk" ? "" : "none";
