@@ -67,7 +67,7 @@
 <header>
   <h1>台語聲調與母音：F0 與 formant 互動檢視</h1>
   <p id="meta"></p>
-  <div id="notesbar"></div>
+  
 </header>
 <div id="overview"><details open><summary>朗讀詞表與 token 數</summary><div id="ov-body"></div></details></div>
 <nav>
@@ -508,6 +508,11 @@ const VGUIDE = `<details class="guide"><summary>怎麼看母音平面圖？（�
 <p class="note">參考：Peterson, G. E., &amp; Barney, H. L. (1952). Control methods used in a study of the vowels. <i>JASA</i>, 24(2), 175–184. Lobanov, B. M. (1971). Classification of Russian vowels spoken by different speakers. <i>JASA</i>, 49(2B), 606–608.</p>
 </div></div></details>`;
 document.querySelectorAll(".vguide-slot").forEach(el => { el.innerHTML = VGUIDE; });
+/* 公開版：不提供網頁附註（不顯示編輯按鈕和附註列，也不讀瀏覽器裡存的附註）；資料裡原本的 note 照常顯示 */
+WEB = {};
+function noteEd(t) { return ""; }
+function drawNotesBar() { const el = document.getElementById("notesbar"); if (el) el.remove(); }
+function saveWeb() {}
 function tokenInfo(t) {
   const fm = DATA.fm[t.id], f50 = fm ? fm.p.indexOf(0.5) : -1;
   return `${playBtn([t], "syll", "聽音節", true)} ${playBtn([t], "word", "聽整個詞", true)} ${specBtn(t, true)}　<b>${esc(t.speaker)}</b>（${esc(t.group)}）　<span class="tag">${esc(t.word)}</span>${esc(t.position)}　<b>${esc(t.syll)}</b>　${TONE_NAMES[t.tone]}　${esc(t.rime_type)}
