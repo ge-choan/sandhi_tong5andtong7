@@ -195,12 +195,13 @@
     <span id="r-cmp-v"></span>
     <label>對象 <select id="r-cmp-who"><option value="all">全體平均</option><option value="會曉讀寫">會曉讀寫平均</option><option value="袂曉讀寫">袂曉讀寫平均</option><option value="spk">單一發音人</option></select></label>
     <label id="r-cmp-spk-wrap" style="display:none">發音人 <select id="r-cmp-spk"></select></label>
+    <label>單位 <select id="r-cmp-unit"><option value="z">Lobanov z</option><option value="hz">Hz</option></select></label>
   </div>
   <div class="grid2">
     <div><div id="r-cmp-time" class="plot" style="height:460px"></div></div>
     <div><div id="r-cmp-plane" class="plot" style="height:460px"></div></div>
   </div>
-  <p class="note">勾選的每個母音畫成一種顏色：左圖 F1（實線）、F2（虛線）隨時間的變化，每條線右端標有「母音 F1」或「母音 F2」（同一個母音的兩條線顏色相同，要看線型和標籤分辨；在 Lobanov z 裡，F1 和 F2 各自標準化，所以要比的是同一種 formant：i 的 F1 應該比 o 低、i 的 F2 應該比 o 高），右圖是同樣的資料畫在 F1–F2 平面（● 5% → ▶ 95%，終點標上母音）。韻母類型、位置（σ1／σ2）、單位沿用上方的設定。多人時先每人平均、再跨人平均，色帶＝95% 信賴區間（以發音人為單位）；單一發音人時是他所有 token 的平均。有旗標的點（F1 接近 F0、F1/F2 相黏）不算進平均。</p>
+  <p class="note">勾選的每個母音畫成一種顏色：左圖 F1（實線）、F2（虛線）隨時間的變化，每條線右端標有「母音 F1」或「母音 F2」（同一個母音的兩條線顏色相同，要看線型和標籤分辨；在 Lobanov z 裡，F1 和 F2 各自標準化，所以要比的是同一種 formant：i 的 F1 應該比 o 低、i 的 F2 應該比 o 高），右圖是同樣的資料畫在 F1–F2 平面（● 5% → ▶ 95%，終點標上母音）。韻母類型、位置（σ1／σ2）沿用上方的設定；單位在這裡另外選。用 Hz 時男女聲道長度的差異會混進多人平均（會曉讀寫 4 男 3 女、袂曉讀寫 1 男 3 女），比較不同組或全體時建議用 Lobanov z；看單一發音人時用 Hz 最直觀。多人時先每人平均、再跨人平均，色帶＝95% 信賴區間（以發音人為單位）；單一發音人時是他所有 token 的平均。有旗標的點（F1 接近 F0、F1/F2 相黏）不算進平均。</p>
 </section>
 
 <section id="chk">
@@ -1312,9 +1313,9 @@ const CMP_COLS = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E
 const rCmpV = boxes("r-cmp-v", "母音", vowelsAll, vowelsAll, vowelsAll.filter(v => ["a", "i", "u"].includes(v)), () => drawTrajCmp());
 const rCmpSpk = document.getElementById("r-cmp-spk");
 rCmpSpk.innerHTML = speakers.map(s => `<option value="${esc(s)}">${esc(s)}（${esc(grpOf[s])}）</option>`).join("");
-["r-cmp-who", "r-cmp-spk"].forEach(id => document.getElementById(id).onchange = () => drawTrajCmp());
+["r-cmp-who", "r-cmp-spk", "r-cmp-unit"].forEach(id => document.getElementById(id).onchange = () => drawTrajCmp());
 function drawTrajCmp() {
-  const vs = rCmpV(), rts = rRts(), pos = document.getElementById("r-pos").value, unit = document.getElementById("r-unit").value;
+  const vs = rCmpV(), rts = rRts(), pos = document.getElementById("r-pos").value, unit = document.getElementById("r-cmp-unit").value;
   const who = document.getElementById("r-cmp-who").value, spk = rCmpSpk.value, yt = unit === "hz" ? "Hz" : "Lobanov z";
   document.getElementById("r-cmp-spk-wrap").style.display = who === "spk" ? "" : "none";
   const ttr = [], ptr = [], ann = [], tann = [];
