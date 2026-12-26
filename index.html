@@ -106,6 +106,10 @@
     <div><div class="vguide-slot"></div><div id="t-vow" class="plot"></div><details class="cnt" id="d-t-vow"></details><p class="note">母音 50% 的 F1／F2，只畫勾選聲調的 token。單一發音人用 Hz；多人平均時改用 Lobanov z，小點是各 token（袂曉讀寫為方塊），大符號是單母音 i e a o oo u 的「每人平均再跨人平均」（不含有旗標的點）；軸範圍取 1%–99% 分位數，少數極端點會在畫面外。空心點＝該點有旗標（強度低、F1 接近 F0、F1/F2 相黏）。點選後顯示 5%→95% 的軌跡。</p></div>
   </div>
   <div id="info" class="info">點一條 F0 線或一個母音點，這裡會顯示該 token 的資料。</div>
+  <h3 id="t-list-h">這位發音人的所有 token</h3>
+  <p class="note">依上方選的位置與聲調篩選，照錄音順序排列。每一列可以直接聽音節／母音／整個詞、看聲譜；點一列的文字部分會選取那個 token（和點圖上的線一樣，上面的資訊列與兩張圖會跟著標示）。聲譜圖會打開在表格上方，再按一次「聲譜」收起。</p>
+  <div id="t-spec"></div>
+  <div class="tablewrap" style="max-height:520px;overflow:auto"><table class="t" id="t-list"></table></div>
 </section>
 
 <section id="item">
@@ -746,7 +750,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("button.spec-btn"); if (!b) return; e.stopPropagation();
   const t = byId[b.dataset.spec];
   // by-item → 表格上方；聲調檢查 → 小圖下方的 #c-spec；其他（資訊列裡）→ 就地展開
-  const hostId = b.closest("#item") ? "i-spec" : (b.closest("#chk") ? "c-spec" : null);
+  const hostId = b.closest("#item") ? "i-spec" : b.closest("#chk") ? "c-spec" : b.closest("#t-list") ? "t-spec" : null;
   if (hostId) showSpecIn(hostId, t, false);
   else showSpecIn(b.closest(".info") || b.parentElement, t, false);
 });
@@ -759,7 +763,7 @@ function showSpecIn(host, t, keep) {
   if (!box) { box = document.createElement("div"); box.className = "specbox"; host.appendChild(box); }
   box.dataset.id = t.id;
   box.innerHTML = `${playBtn([t],"syll","聽音節")} ${playBtn([t], "vowel", "聽母音")} ${playBtn([t],"word","聽整個詞")} <span class="note">${esc(t.speaker)} ${esc(t.word)}（${esc(t.syll)} ${t.position}，${TONE_NAMES[t.tone]}）　再點一次「聲譜」收起；點圖可在新分頁看原圖</span>${specHtml(t)}`;
-  if (host.id === "i-spec" || host.id === "c-spec") box.scrollIntoView({behavior:"smooth", block:"nearest"});
+  if (host.id === "i-spec" || host.id === "c-spec" || host.id === "t-spec") box.scrollIntoView({behavior:"smooth", block:"nearest"});
 }
 /* ---------- 網頁附註 ----------
    在網頁上補寫的 note 存在這台電腦的瀏覽器裡（localStorage），按「下載附註 CSV」存成
@@ -1029,7 +1033,31 @@ function drawTok() {
     yaxis: rngY ? {title:`F1（${vu}）`, range:rngY} : {title:`F1（${vu}）`, autorange:"reversed"}}, CFG);
   const pick = id => { selected = id; const ib = document.getElementById("info"); ib.dataset.id = id; ib.innerHTML = tokenInfo(byId[id]); drawTok(); };
   onClick("t-f0", pick); onClick("t-vow", pick);
+  drawTokList(spk, multi, pos, tones);
 }
+// by-subject 下方：這位發音人所有 token 的清單（可直接聽、看聲譜、點選）
+function drawTokList(spk, multi, pos, tones) {
+  const el = document.getElementById("t-list"), h = document.getElementById("t-list-h");
+  if (multi) { h.textContent = "這位發音人的所有 token"; el.innerHTML = `<tr><td class="note">選單一發音人時，這裡會列出他的所有 token。</td></tr>`; return; }
+  const ts = T.filter(t => t.speaker === spk && (pos === "all" || t.position === pos) && tones.includes(tk(t))).sort((a, b) => a.t0 - b.t0);
+  { const sb = document.querySelector("#t-spec > .specbox"); if (sb && byId[sb.dataset.id] && byId[sb.dataset.id].speaker !== spk) sb.remove(); }
+  h.textContent = `${spk} 的所有 token（${ts.length} 個）`;
+  const tlab = t => tk(t) === 53 ? "第五調→第三調" : (t.position === "σ1" && t.tone === 5 ? "第五調→第七調" : TONE_NAMES[t.tone]);
+  el.innerHTML = `<tr><th>聽／看</th><th>詞</th><th>位置</th><th>音節</th><th>聲調</th><th>韻母類型</th><th>母音</th><th>韻母 ms</th><th>F0 點數</th><th>F1/F2 50%（Hz）</th><th>排除</th><th>note</th></tr>` +
+    ts.map(t => { const f = DATA.fm[t.id], k = f ? f.p.indexOf(0.5) : -1;
+      const ex = [t.inc_f0 ? "" : "F0", t.inc_fm || t.vk === "不量 formant" ? "" : "formant"].filter(Boolean).join("、");
+      return `<tr data-tsel="${esc(t.id)}"${t.id === selected ? ' style="background:#fff3c4"' : ""}><td>${playBtn([t], "syll", "音節")} ${playBtn([t], "vowel", "母音")} ${playBtn([t], "word", "詞")} ${specBtn(t)}</td>
+        <td>${esc(t.word)}</td><td>${t.position}</td><td>${esc(t.syll)}</td><td>${tlab(t)}</td><td>${esc(t.rime_type)}</td><td>${esc(t.vowel || "")}</td>
+        <td>${ok(t.rime_ms) ? t.rime_ms.toFixed(0) : ""}</td><td>${(DATA.f0[t.id] || []).filter(ok).length}/10</td>
+        <td>${k >= 0 && ok(f.F1[k]) ? `${Math.round(f.F1[k])}/${Math.round(f.F2[k])}` : ""}</td><td>${ex}</td><td>${noteHtml(t)}</td></tr>`; }).join("");
+}
+document.addEventListener("click", e => {
+  const r = e.target.closest("tr[data-tsel]"); if (!r || e.target.closest("button")) return;
+  const id = r.dataset.tsel; selected = selected === id ? null : id;
+  const ib = document.getElementById("info");
+  if (selected) { ib.dataset.id = id; ib.innerHTML = tokenInfo(byId[id]); } else { delete ib.dataset.id; ib.innerHTML = "點一條 F0 線或一個母音點，這裡會顯示該 token 的資料。"; }
+  drawTok();
+});
 drawers.tok = drawTok;
 
 /* ---------- by-item ---------- */
